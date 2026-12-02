@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -118,14 +119,27 @@ fun ChronosCalendarScreen() {
                 .padding(padding)
                 .padding(horizontal = 16.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс").forEach { day ->
-                    Text(
-                        text = day,
+            // Дни недели строго по центру каждого из 7 столбцов
+            val weekDays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                weekDays.forEachIndexed { index, day ->
+                    Box(
                         modifier = Modifier.weight(1f),
-                        fontSize = 12.sp,
-                        color = Color(0xFF94A3B8)
-                    )
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = day,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                            color = if (index >= 5) Color(0xFFF43F5E) else Color(0xFF94A3B8)
+                        )
+                    }
                 }
             }
 
@@ -135,36 +149,43 @@ fun ChronosCalendarScreen() {
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(7),
-                modifier = Modifier.height(240.dp),
+                modifier = Modifier.height(276.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(emptyLeadingDays) {
-                    Box(modifier = Modifier.size(40.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(42.dp)
+                    )
                 }
                 items(totalDays) { index ->
                     val date = currentMonth.atDay(index + 1)
                     val isSelected = date == selectedDate
                     val hasEvents = events.any { it.date == date.toString() }
 
-                    Column(
+                    Box(
                         modifier = Modifier
-                            .size(42.dp)
+                            .fillMaxWidth()
+                            .height(42.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
                             .clickable { selectedDate = date },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = (index + 1).toString(),
+                            textAlign = TextAlign.Center,
+                            fontSize = 15.sp,
                             color = if (isSelected) Color.White else Color(0xFFF8FAFC),
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                         )
                         if (hasEvents) {
-                            Spacer(modifier = Modifier.height(2.dp))
                             Box(
                                 modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 4.dp)
                                     .size(4.dp)
                                     .clip(CircleShape)
                                     .background(if (isSelected) Color.White else Color(0xFF38BDF8))
