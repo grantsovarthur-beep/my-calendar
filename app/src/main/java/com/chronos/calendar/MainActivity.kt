@@ -3,7 +3,9 @@ package com.chronos.calendar
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,12 +17,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,10 +51,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = Color(0xFF0284C7),
-                    background = Color(0xFF0F172A),
-                    surface = Color(0xFF1E293B)
+                colorScheme = lightColorScheme(
+                    primary = Color(0xFFF97316),
+                    background = Color(0xFFFFFBEB),
+                    surface = Color(0xFFFFFFFF)
                 )
             ) {
                 Surface(
@@ -72,14 +77,14 @@ fun ChronosCalendarScreen() {
 
     val events = remember {
         mutableStateListOf(
-            CalendarEventItem("ev-1", "Планирование спринта и ревью архитектуры", "2026-12-02", "10:00", "11:30", "work", "Переговорная А · Google Meet", false),
-            CalendarEventItem("ev-2", "Тренировка в бассейне и кардио", "2026-12-02", "13:30", "14:45", "health", "Спорткомплекс «Олимп»", true),
-            CalendarEventItem("ev-3", "Созвон с дизайнером по мобильной сетке", "2026-12-02", "16:00", "17:00", "work", "Figma · Голосовой канал", false),
-            CalendarEventItem("ev-4", "Оплата счетов и сверка бюджета за месяц", "2026-12-03", "11:00", "12:00", "finance", "Банковское приложение", false),
-            CalendarEventItem("ev-5", "Лекция по Kotlin Coroutines & Jetpack Compose", "2026-12-03", "18:30", "20:00", "study", "Онлайн-платформа", false),
-            CalendarEventItem("ev-6", "Ужин с семьёй", "2026-12-04", "19:00", "21:00", "personal", "Траттория на Патриарших", false),
-            CalendarEventItem("ev-7", "Подготовка квартального отчёта", "2026-12-01", "14:00", "16:30", "work", "Офис", true),
-            CalendarEventItem("ev-8", "Стоматолог — плановый осмотр", "2026-12-06", "12:00", "13:00", "health", "Клиника «МедЛаб», каб. 204", false)
+            CalendarEventItem("ev-1", "Уроки рисования акварелью и лепка", "2026-12-02", "10:00", "11:30", "work", "Детская студия «Радуга»", false),
+            CalendarEventItem("ev-2", "Плавание в детском бассейне", "2026-12-02", "13:30", "14:45", "health", "Спорткомплекс «Дельфин»", true),
+            CalendarEventItem("ev-3", "Сборка конструктора LEGO с друзьями", "2026-12-02", "16:30", "18:00", "personal", "Дома в детской комнате", false),
+            CalendarEventItem("ev-4", "Убрать игрушки и полить цветы", "2026-12-03", "11:00", "11:45", "finance", "Дома", false),
+            CalendarEventItem("ev-5", "Весёлый английский язык и мультфильмы", "2026-12-03", "17:00", "18:00", "study", "Клуб «Умка»", false),
+            CalendarEventItem("ev-6", "Поход в зоопарк и мороженое с семьёй", "2026-12-04", "12:00", "15:00", "personal", "Городской зоопарк", false),
+            CalendarEventItem("ev-7", "Чтение сказки перед сном", "2026-12-01", "20:00", "20:45", "study", "Дома", true),
+            CalendarEventItem("ev-8", "Катание на велосипеде в парке", "2026-12-06", "14:00", "15:30", "health", "Солнечный парк", false)
         )
     }
 
@@ -87,27 +92,105 @@ fun ChronosCalendarScreen() {
         .sortedBy { it.startTime }
 
     Scaffold(
+        containerColor = Color(0xFFFFFBEB),
         topBar = {
-            TopAppBar(
-                title = {
-                    val monthName = currentMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale("ru"))
-                        .replaceFirstChar { it.uppercase() }
-                    Text("$monthName ${currentMonth.year}", fontWeight = FontWeight.Bold)
-                },
-                actions = {
-                    TextButton(onClick = { currentMonth = currentMonth.minusMonths(1) }) { Text("Назад") }
-                    TextButton(onClick = {
-                        currentMonth = YearMonth.now()
-                        selectedDate = LocalDate.now()
-                    }) { Text("Сегодня") }
-                    TextButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) { Text("Вперёд") }
+            Surface(
+                color = Color(0xFFFFFFFF),
+                shadowElevation = 4.dp,
+                shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    // Уменьшенная иконка приложения в левом верхнем углу + название месяца
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFF97316).copy(alpha = 0.15f))
+                                .border(1.5.dp, Color(0xFFF97316), RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.mipmap.ic_launcher_round),
+                                contentDescription = "Иконка приложения",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                            )
+                        }
+
+                        Column {
+                            val monthName = currentMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale("ru"))
+                                .replaceFirstChar { it.uppercase() }
+                            Text(
+                                text = "$monthName ${currentMonth.year}",
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 19.sp,
+                                color = Color(0xFF1E293B)
+                            )
+                            Text(
+                                text = "Ромохронос",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFFF97316)
+                            )
+                        }
+                    }
+
+                    // Кнопки переключения месяца
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalButton(
+                            onClick = { currentMonth = currentMonth.minusMonths(1) },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color(0xFFFEF3C7)
+                            )
+                        ) {
+                            Text("◀", color = Color(0xFF1E293B), fontSize = 13.sp)
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                currentMonth = YearMonth.now()
+                                selectedDate = LocalDate.now()
+                            },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color(0xFFF97316)
+                            )
+                        ) {
+                            Text("Сегодня", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        FilledTonalButton(
+                            onClick = { currentMonth = currentMonth.plusMonths(1) },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color(0xFFFEF3C7)
+                            )
+                        ) {
+                            Text("▶", color = Color(0xFF1E293B), fontSize = 13.sp)
+                        }
+                    }
                 }
-            )
+            }
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = MaterialTheme.colorScheme.primary
+                shape = RoundedCornerShape(20.dp),
+                containerColor = Color(0xFFF97316)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Добавить событие", tint = Color.White)
             }
@@ -117,91 +200,125 @@ fun ChronosCalendarScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
-            // Дни недели строго по центру каждого из 7 столбцов
-            val weekDays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            // Детская карточка календаря с мягкими углами
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFFFF)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                weekDays.forEachIndexed { index, day ->
-                    Box(
-                        modifier = Modifier.weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = day,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center,
-                            color = if (index >= 5) Color(0xFFF43F5E) else Color(0xFF94A3B8)
-                        )
-                    }
-                }
-            }
-
-            val firstDayOfMonth = currentMonth.atDay(1)
-            val emptyLeadingDays = (firstDayOfMonth.dayOfWeek.value - 1)
-            val totalDays = currentMonth.lengthOfMonth()
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(7),
-                modifier = Modifier.height(276.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                items(emptyLeadingDays) {
-                    Box(
+                Column(modifier = Modifier.padding(12.dp)) {
+                    // Дни недели строго по центру каждого из 7 столбцов
+                    val weekDays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(42.dp)
-                    )
-                }
-                items(totalDays) { index ->
-                    val date = currentMonth.atDay(index + 1)
-                    val isSelected = date == selectedDate
-                    val hasEvents = events.any { it.date == date.toString() }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(42.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
-                            .clickable { selectedDate = date },
-                        contentAlignment = Alignment.Center
+                            .padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = (index + 1).toString(),
-                            textAlign = TextAlign.Center,
-                            fontSize = 15.sp,
-                            color = if (isSelected) Color.White else Color(0xFFF8FAFC),
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                        )
-                        if (hasEvents) {
+                        weekDays.forEachIndexed { index, day ->
                             Box(
                                 modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = 4.dp)
-                                    .size(4.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isSelected) Color.White else Color(0xFF38BDF8))
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (index >= 5) Color(0xFFFFE4E6) else Color(0xFFFEF3C7)
+                                    )
+                                    .padding(vertical = 6.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = day,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    color = if (index >= 5) Color(0xFFE11D48) else Color(0xFF1E293B)
+                                )
+                            }
+                        }
+                    }
+
+                    val firstDayOfMonth = currentMonth.atDay(1)
+                    val emptyLeadingDays = (firstDayOfMonth.dayOfWeek.value - 1)
+                    val totalDays = currentMonth.lengthOfMonth()
+
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(7),
+                        modifier = Modifier.height(276.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(emptyLeadingDays) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(42.dp)
                             )
+                        }
+                        items(totalDays) { index ->
+                            val date = currentMonth.atDay(index + 1)
+                            val isSelected = date == selectedDate
+                            val isWeekend = date.dayOfWeek.value >= 6
+                            val hasEvents = events.any { it.date == date.toString() }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(42.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(
+                                        if (isSelected) Color(0xFFF97316)
+                                        else if (isWeekend) Color(0xFFFFF1F2)
+                                        else Color(0xFFFEF3C7).copy(alpha = 0.55f)
+                                    )
+                                    .clickable { selectedDate = date },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = (index + 1).toString(),
+                                    textAlign = TextAlign.Center,
+                                    fontSize = 15.sp,
+                                    color = if (isSelected) Color.White
+                                            else if (isWeekend) Color(0xFFE11D48)
+                                            else Color(0xFF1E293B),
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (hasEvents) {
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(bottom = 4.dp)
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(if (isSelected) Color.White else Color(0xFFF97316))
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "Расписание на $selectedDate (${dayEvents.size})",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White
-            )
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    Icons.Default.Star,
+                    contentDescription = null,
+                    tint = Color(0xFFF97316),
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "Мои дела на $selectedDate (${dayEvents.size})",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF1E293B)
+                )
+            }
             Spacer(modifier = Modifier.height(10.dp))
 
             LazyColumn(
@@ -210,8 +327,9 @@ fun ChronosCalendarScreen() {
             ) {
                 items(dayEvents, key = { it.id }) { item ->
                     Card(
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFFFF)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -222,25 +340,26 @@ fun ChronosCalendarScreen() {
                                 Text(
                                     text = "${item.startTime} – ${item.endTime} · ${item.category}",
                                     fontSize = 12.sp,
-                                    color = Color(0xFF38BDF8)
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFF97316)
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = item.title,
                                     fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.White
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF1E293B)
                                 )
                                 if (item.location.isNotBlank()) {
                                     Text(
                                         text = item.location,
                                         fontSize = 12.sp,
-                                        color = Color(0xFF94A3B8)
+                                        color = Color(0xFF64748B)
                                     )
                                 }
                             }
                             IconButton(onClick = { events.remove(item) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Удалить", tint = Color(0xFF94A3B8))
+                                Icon(Icons.Default.Delete, contentDescription = "Удалить", tint = Color(0xFF64748B))
                             }
                         }
                     }
@@ -254,39 +373,45 @@ fun ChronosCalendarScreen() {
         var newTime by remember { mutableStateOf("10:00") }
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text("Новое событие") },
+            shape = RoundedCornerShape(24.dp),
+            title = { Text("Новое дело или игра", fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = newTitle,
                         onValueChange = { newTitle = it },
-                        label = { Text("Название") }
+                        label = { Text("Что будем делать?") },
+                        shape = RoundedCornerShape(14.dp)
                     )
                     OutlinedTextField(
                         value = newTime,
                         onValueChange = { newTime = it },
-                        label = { Text("Время начала (ЧЧ:ММ)") }
+                        label = { Text("Во сколько? (ЧЧ:ММ)") },
+                        shape = RoundedCornerShape(14.dp)
                     )
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    if (newTitle.isNotBlank()) {
-                        events.add(
-                            CalendarEventItem(
-                                id = System.currentTimeMillis().toString(),
-                                title = newTitle,
-                                date = selectedDate.toString(),
-                                startTime = newTime,
-                                endTime = "11:00",
-                                category = "Работа",
-                                location = ""
+                Button(
+                    onClick = {
+                        if (newTitle.isNotBlank()) {
+                            events.add(
+                                CalendarEventItem(
+                                    id = System.currentTimeMillis().toString(),
+                                    title = newTitle,
+                                    date = selectedDate.toString(),
+                                    startTime = newTime,
+                                    endTime = "11:00",
+                                    category = "Игры и друзья",
+                                    location = ""
+                                )
                             )
-                        )
-                        showAddDialog = false
-                    }
-                }) {
-                    Text("Сохранить")
+                            showAddDialog = false
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Text("Добавить!")
                 }
             },
             dismissButton = {
